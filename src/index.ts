@@ -29,46 +29,38 @@ export const range = (
   b: string,
   str: string,
 ): undefined | [number, number] => {
-  let begs: number[],
-    beg: number | undefined,
-    left: number,
-    right: number | undefined = undefined,
-    result: undefined | [number, number]
   let ai = str.indexOf(a)
   let bi = str.indexOf(b, ai + 1)
+
+  if (ai < 0 || bi <= 0) return undefined
+  if (a === b) return [ai, bi]
+
+  const first = ai
+  ai = str.indexOf(a, ai + 1)
+  if (ai < 0 || ai > bi) return [first, bi]
+
+  const begs: number[] = []
+  begs.push(first)
   let i = ai
+  let left = str.length
+  let right = 0
 
-  if (ai >= 0 && bi > 0) {
-    if (a === b) {
-      return [ai, bi]
-    }
-    begs = []
-    left = str.length
-
-    while (i >= 0 && !result) {
-      if (i === ai) {
-        begs.push(i)
-        ai = str.indexOf(a, i + 1)
-      } else if (begs.length === 1) {
-        const r = begs.pop()
-        if (r !== undefined) result = [r, bi]
-      } else {
-        beg = begs.pop()
-        if (beg !== undefined && beg < left) {
-          left = beg
-          right = bi
-        }
-
-        bi = str.indexOf(b, i + 1)
+  while (i >= 0) {
+    if (i === ai) {
+      begs.push(i)
+      ai = str.indexOf(a, i + 1)
+    } else if (begs.length === 1) {
+      return [begs[0] as number, bi]
+    } else {
+      const beg = begs.pop() as number
+      if (beg < left) {
+        left = beg
+        right = bi
       }
-
-      i = ai < bi && ai >= 0 ? ai : bi
+      bi = str.indexOf(b, i + 1)
     }
-
-    if (begs.length && right !== undefined) {
-      result = [left, right]
-    }
+    i = ai < bi && ai >= 0 ? ai : bi
   }
 
-  return result
+  return [left, right]
 }
