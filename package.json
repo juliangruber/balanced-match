@@ -1,7 +1,7 @@
 {
   "name": "balanced-match",
   "description": "Match balanced character pairs, like \"{\" and \"}\"",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "files": [
     "dist"
   ],
