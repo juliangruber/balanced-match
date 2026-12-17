@@ -112,3 +112,14 @@ t.strictSame(
     post: 'post',
   },
 )
+
+// the matched text of a regexp `a` also occurs earlier in the string
+t.strictSame(balanced(/(?<=x)a/, 'b', 'ab xa-b'), {
+  start: 4,
+  end: 6,
+  pre: 'ab x',
+  body: '-',
+  post: '',
+})
+t.equal(balanced(/\{$/, '}', '{a}{'), undefined)
+t.equal(balanced(/\bif\b/, /\bend\b/, 'gift x end if'), undefined)

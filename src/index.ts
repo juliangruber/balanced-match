@@ -6,17 +6,21 @@ export const balanced = (
   const ma = a instanceof RegExp ? maybeMatch(a, str) : a
   const mb = b instanceof RegExp ? maybeMatch(b, str) : b
 
-  const r = ma !== null && mb != null && range(ma, mb, str)
+  // range() finds a with indexOf, so start searching at the first
+  // regexp match to skip earlier text that merely looks the same
+  const offset = a instanceof RegExp ? Math.max(str.search(a), 0) : 0
+  const r = ma !== null && mb != null && range(ma, mb, str.slice(offset))
+  if (!r) return undefined
 
-  return r ?
-      {
-        start: r[0],
-        end: r[1],
-        pre: str.slice(0, r[0]),
-        body: str.slice(r[0] + ma.length, r[1]),
-        post: str.slice(r[1] + mb.length),
-      }
-    : undefined
+  const start = r[0] + offset
+  const end = r[1] + offset
+  return {
+    start,
+    end,
+    pre: str.slice(0, start),
+    body: str.slice(start + ma.length, end),
+    post: str.slice(end + mb.length),
+  }
 }
 
 const maybeMatch = (reg: RegExp, str: string) => {
