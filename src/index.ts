@@ -5,15 +5,15 @@ export const balanced = (
 ) => {
   const ma = a instanceof RegExp ? maybeMatch(a, str) : a
   const mb = b instanceof RegExp ? maybeMatch(b, str) : b
+  if (ma == null || mb == null) return undefined
 
-  // range() finds a with indexOf, so start searching at the first
-  // regexp match to skip earlier text that merely looks the same
-  const offset = a instanceof RegExp ? Math.max(str.search(a), 0) : 0
-  const r = ma !== null && mb != null && range(ma, mb, str.slice(offset))
+  // Identical text before the first regexp match is not a delimiter.
+  const fromA = a instanceof RegExp ? str.search(a) : 0
+  const fromB = b instanceof RegExp ? str.search(b) : 0
+  const r = findRange(ma, mb, str, fromA, fromB)
   if (!r) return undefined
 
-  const start = r[0] + offset
-  const end = r[1] + offset
+  const [start, end] = r
   return {
     start,
     end,
@@ -32,9 +32,17 @@ export const range = (
   a: string,
   b: string,
   str: string,
+): undefined | [number, number] => findRange(a, b, str, 0, 0)
+
+const findRange = (
+  a: string,
+  b: string,
+  str: string,
+  fromA: number,
+  fromB: number,
 ): undefined | [number, number] => {
-  let ai = str.indexOf(a)
-  let bi = str.indexOf(b, ai + 1)
+  let ai = str.indexOf(a, fromA)
+  let bi = str.indexOf(b, Math.max(ai + 1, fromB))
 
   if (ai < 0 || bi <= 0) return undefined
   if (a === b) return [ai, bi]

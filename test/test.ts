@@ -1,5 +1,7 @@
 import t from 'tap'
-import { balanced } from '../src/index.js'
+import { balanced, range } from '../src/index.js'
+
+t.strictSame(range('{', '}', 'pre{in{nest}}post'), [3, 12])
 
 t.strictSame(balanced('{', '}', 'pre{in{nest}}post'), {
   start: 3,
@@ -123,3 +125,19 @@ t.strictSame(balanced(/(?<=x)a/, 'b', 'ab xa-b'), {
 })
 t.equal(balanced(/\{$/, '}', '{a}{'), undefined)
 t.equal(balanced(/\bif\b/, /\bend\b/, 'gift x end if'), undefined)
+
+// Text identical to the closing delimiter can precede the regexp match.
+t.strictSame(balanced('{', /\}$/, '{x}y}'), {
+  start: 0,
+  end: 4,
+  pre: '',
+  body: 'x}y',
+  post: '',
+})
+t.strictSame(balanced(/\bif\b/, /\bend\b/g, 'gift if friend end!'), {
+  start: 5,
+  end: 15,
+  pre: 'gift ',
+  body: ' friend ',
+  post: '!',
+})
