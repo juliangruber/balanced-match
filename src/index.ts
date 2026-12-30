@@ -34,7 +34,7 @@ export const range = (
   str: string,
 ): undefined | [number, number] => {
   let ai = str.indexOf(a)
-  let bi = str.indexOf(b, ai + 1)
+  let bi = str.indexOf(b, ai + (a === b ? Math.max(a.length, 1) : 1))
 
   if (ai < 0 || bi <= 0) return undefined
   if (a === b) return [ai, bi]
