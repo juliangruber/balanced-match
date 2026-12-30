@@ -93,7 +93,6 @@ t.strictSame(balanced('___', '___', 'PRE ___BODY___ POST'), {
   post: ' POST',
 })
 
-// identical delimiters next to more of the same character
 t.strictSame(balanced('**', '**', 'pre***body***post'), {
   start: 3,
   end: 10,

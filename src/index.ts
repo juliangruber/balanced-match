@@ -34,7 +34,6 @@ export const range = (
   str: string,
 ): undefined | [number, number] => {
   let ai = str.indexOf(a)
-  // an identical closing delimiter must not overlap the opening one
   let bi = str.indexOf(b, ai + (a === b ? Math.max(a.length, 1) : 1))
 
   if (ai < 0 || bi <= 0) return undefined
